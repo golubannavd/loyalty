@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cashback Calculator — Philippines</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f9f8f6;
+  --surface: #ffffff;
+  --surface2: #f3f2ef;
+  --border: rgba(0,0,0,0.10);
+  --border2: rgba(0,0,0,0.18);
+  --text: #1a1a18;
+  --text2: #6b6a67;
+  --text3: #9e9d9a;
+  --accent: #1a5cff;
+  --accent-bg: #eef2ff;
+  --success: #1a8a4a;
+  --success-bg: #edf7f1;
+  --warn: #b45309;
+  --warn-bg: #fef3e2;
+  --danger: #c0392b;
+  --danger-bg: #fdf0ef;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141412;
+    --surface: #1e1e1c;
+    --surface2: #272724;
+    --border: rgba(255,255,255,0.09);
+    --border2: rgba(255,255,255,0.16);
+    --text: #f0efe9;
+    --text2: #9e9d99;
+    --text3: #6b6a67;
+    --accent: #5b8aff;
+    --accent-bg: #111d3a;
+    --success: #34c773;
+    --success-bg: #0d2318;
+    --warn: #f0a742;
+    --warn-bg: #2a1d08;
+    --danger: #f07070;
+    --danger-bg: #2a1010;
+  }
+}
+html { font-size: 15px; }
+body { background: var(--bg); color: var(--text); font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.5; padding: 2rem 1rem 4rem; }
+.wrap { max-width: 860px; margin: 0 auto; }
+header { margin-bottom: 2rem; }
+header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+header p { font-size: 0.875rem; color: var(--text2); margin-top: 4px; }
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ctrl-group { display: flex; align-items: center; gap: 8px; }
+.ctrl-group label { font-size: 0.8rem; color: var(--text2); white-space: nowrap; }
+input[type=number] { width: 110px; padding: 6px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 0.875rem; outline: none; }
+input[type=number]:focus { border-color: var(--accent); }
+.toggle { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 2px; gap: 2px; }
+.toggle button { padding: 5px 12px; font-size: 0.8rem; border: none; background: none; border-radius: 4px; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.toggle button.active { background: var(--surface); color: var(--text); border: 0.5px solid var(--border2); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th { text-align: left; font-size: 0.75rem; font-weight: 500; color: var(--text3); padding: 0 8px 10px; border-bottom: 0.5px solid var(--border2); }
+thead th.r { text-align: right; }
+thead th.c { text-align: center; }
+tbody tr { border-bottom: 0.5px solid var(--border); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 10px 8px; vertical-align: middle; }
+.cat-name { font-weight: 500; font-size: 0.875rem; }
+.cat-sub { font-size: 0.75rem; color: var(--text3); margin-top: 1px; }
+.cat-src { font-size: 0.7rem; color: var(--text3); margin-top: 2px; font-style: italic; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+.freq-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.freq-wrap input[type=range] { width: 64px; accent-color: var(--accent); }
+.freq-val { font-size: 0.875rem; font-weight: 500; }
+.cb-wrap { display: flex; align-items: center; gap: 6px; }
+.cb-wrap input[type=range] { flex: 1; min-width: 80px; accent-color: var(--accent); }
+.cb-label { font-size: 0.875rem; font-weight: 500; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.cost { font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cost.low { color: var(--success); }
+.cost.mid { color: var(--warn); }
+.cost.high { color: var(--danger); }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+.metric { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px 14px; }
+.metric-label { font-size: 0.75rem; color: var(--text2); margin-bottom: 4px; }
+.metric-val { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.metric-sub { font-size: 0.7rem; color: var(--text3); margin-top: 2px; }
+.alert { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.82rem; margin-bottom: 1rem; display: none; }
+.alert.warn { background: var(--warn-bg); color: var(--warn); border: 0.5px solid var(--warn); }
+.alert.ok { background: var(--success-bg); color: var(--success); border: 0.5px solid var(--success); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+button.action { padding: 7px 14px; font-size: 0.82rem; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); cursor: pointer; transition: background 0.12s; }
+button.action:hover { background: var(--surface2); }
+footer { margin-top: 2.5rem; font-size: 0.75rem; color: var(--text3); border-top: 0.5px solid var(--border); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cashback Calculator — Philippines</h1>
+    <p>Расчёт стоимости кэшбэков по категориям трат. Данные: BSP, Astute Analytica, LTFRB, DOE, Restroworks 2024–2025.</p>
+  </header>
+
+  <div class="card">
+    <div class="controls">
+      <div class="ctrl-group">
+        <label>Лимит кэшбэка ₱/мес на пользователя:</label>
+        <input type="number" id="limit-input" value="0" min="0" step="50" placeholder="0 = нет лимита">
+      </div>
+      <div class="ctrl-group">
+        <label>Тип кэшбэка:</label>
+        <div class="toggle">
+          <button class="active" id="mode-pct" onclick="setMode('pct')">% от транзакции</button>
+          <button id="mode-fix" onclick="setMode('fix')">₱ за транзакцию</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert warn" id="alert-warn"></div>
+  <div class="alert ok" id="alert-ok"></div>
+
+  <div class="summary">
+    <div class="metric">
+      <div class="metric-label">Кэшбэк/мес на пользователя</div>
+      <div class="metric-val" id="total-cb">₱0</div>
+      <div class="metric-sub" id="total-pct-label">0% от оборота</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Общий оборот/мес</div>
+      <div class="metric-val" id="total-gmo">₱0</div>
+      <div class="metric-sub">все категории</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Кэшбэк в год</div>
+      <div class="metric-val" id="total-annual">₱0</div>
+      <div class="metric-sub" id="limit-status-label">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:160px">Категория</th>
+            <th class="r">Ср. чек</th>
+            <th class="c">Частота/мес</th>
+            <th class="r">Оборот/мес</th>
+            <th style="min-width:180px">Кэшбэк</th>
+            <th class="r">Стоимость/мес</th>
+          </tr>
+        </thead>
+        <tbody id="cat-list"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="action" onclick="exportCSV()">Экспорт CSV</button>
+      <button class="action" onclick="resetAll()">Сбросить</button>
+    </div>
+  </div>
+
+  <footer>Средние чеки и частота — расчётные/рыночные данные. Не является финансовой рекомендацией.<br>
+  Источники: BSP Digital Payments 2024, Astute Analytica, LTFRB, DOE Philippines, Restroworks, PSC (7-Eleven).</footer>
+</div>
+
+<script>
+const CATS = [
+  { id:'qsr',   name:'QSR (Jollibee / McDo)', sub:'solo заказ', src:'~3×/нед — Astute Analytica 2024', avg:200,  fLo:8,  fHi:12, fDef:10 },
+  { id:'cafe',  name:'Кафе и рестораны',       sub:'casual / кофе', src:'30% дин. ежедн. — Restroworks', avg:280,  fLo:4,  fHi:8,  fDef:6  },
+  { id:'super', name:'Супермаркет',             sub:'SM / Robinsons / Puregold', src:'McKinsey basket-size data', avg:1500, fLo:3,  fHi:5,  fDef:4  },
+  { id:'conv',  name:'7-Eleven / convenience',  sub:'импульсные покупки', src:'PSC: ~1000 покупателей/день', avg:105,  fLo:8,  fHi:15, fDef:12 },
+  { id:'fuel',  name:'Топливо (АЗС)',           sub:'~20 л, частичная заправка', src:'DOE: ₱79–82/л (июнь 2026)', avg:1800, fLo:3,  fHi:5,  fDef:4  },
+  { id:'grab',  name:'Транспорт (Grab)',         sub:'Metro Manila, sedan', src:'23% польз. ежедн. — Grab 2018', avg:250,  fLo:8,  fHi:20, fDef:12 },
+];
+
+let mode = 'pct';
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-pct').classList.toggle('active', m==='pct');
+  document.getElementById('mode-fix').classList.toggle('active', m==='fix');
+  renderList();
+}
+
+function renderList() {
+  const tbody = document.getElementById('cat-list');
+  tbody.innerHTML = '';
+  const maxCb = mode==='pct' ? 10 : 50;
+  const stepCb = mode==='pct' ? 0.5 : 5;
+  const defCb  = mode==='pct' ? 1 : 5;
+  const unit   = mode==='pct' ? '%' : '₱';
+
+  CATS.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="cat-name">${c.name}</div>
+        <div class="cat-sub">${c.sub}</div>
+        <div class="cat-src">${c.src}</div>
+      </td>
+      <td class="num">₱${c.avg.toLocaleString()}</td>
+      <td class="center">
+        <div class="freq-wrap">
+          <input type="range" id="freq-${c.id}" min="${c.fLo}" max="${c.fHi}" step="1" value="${c.fDef}"
+            oninput="document.getElementById('fv-${c.id}').textContent=this.value; recalc()">
+          <span id="fv-${c.id}" class="freq-val">${c.fDef}×</span>
+        </div>
+      </td>
+      <td class="num" id="gmo-${c.id}">—</td>
+      <td>
+        <div class="cb-wrap">
+          <input type="range" id="cb-${c.id}" min="0" max="${maxCb}" step="${stepCb}" value="${defCb}"
+            oninput="document.getElementById('cbv-${c.id}').textContent=this.value+'${unit}'; recalc()">
+          <span id="cbv-${c.id}" class="cb-label">${defCb}${unit}</span>
+        </div>
+      </td>
+      <td class="num cost" id="cost-${c.id}">—</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  recalc();
+}
+
+function recalc() {
+  let totalCb = 0, totalGmo = 0;
+  CATS.forEach(c => {
+    const freq = parseInt(document.getElementById('freq-'+c.id).value);
+    const cbVal = parseFloat(document.getElementById('cb-'+c.id).value);
+    document.getElementById('fv-'+c.id).textContent = freq + '×';
+    const gmo = c.avg * freq;
+    const cb  = mode==='pct' ? gmo * cbVal / 100 : cbVal * freq;
+    totalGmo += gmo; totalCb += cb;
+    document.getElementById('gmo-'+c.id).textContent = '₱' + Math.round(gmo).toLocaleString();
+    const pct = gmo > 0 ? cb/gmo*100 : 0;
+    const costEl = document.getElementById('cost-'+c.id);
+    costEl.textContent = '₱' + Math.round(cb).toLocaleString();
+    costEl.className = 'num cost ' + (pct > 3 ? 'high' : pct > 1.5 ? 'mid' : 'low');
+  });
+
+  const limit = parseFloat(document.getElementById('limit-input').value) || 0;
+  const eff = limit > 0 ? Math.min(totalCb, limit) : totalCb;
+  const cbPct = totalGmo > 0 ? eff/totalGmo*100 : 0;
+
+  document.getElementById('total-cb').textContent = '₱' + Math.round(eff).toLocaleString();
+  document.getElementById('total-gmo').textContent = '₱' + Math.round(totalGmo).toLocaleString();
+  document.getElementById('total-annual').textContent = '₱' + Math.round(eff*12).toLocaleString();
+  document.getElementById('total-pct-label').textContent = cbPct.toFixed(2) + '% от оборота';
+
+  const wEl = document.getElementById('alert-warn');
+  const oEl = document.getElementById('alert-ok');
+  if (limit > 0 && totalCb > limit) {
+    const ov = totalCb - limit;
+    wEl.style.display = 'block';
+    wEl.textContent = `Превышение лимита: расчётный кэшбэк ₱${Math.round(totalCb).toLocaleString()}/мес при лимите ₱${Math.round(limit).toLocaleString()}. Переполнение ₱${Math.round(ov).toLocaleString()} (${(ov/totalCb*100).toFixed(0)}%) — снизь % в высокочастотных категориях.`;
+    oEl.style.display = 'none';
+    document.getElementById('limit-status-label').textContent = `лимит ₱${limit.toLocaleString()}/мес`;
+  } else if (limit > 0) {
+    oEl.style.display = 'block';
+    oEl.textContent = `В пределах лимита. Буфер: ₱${Math.round(limit-totalCb).toLocaleString()}/мес (${((limit-totalCb)/limit*100).toFixed(0)}%).`;
+    wEl.style.display = 'none';
+    document.getElementById('limit-status-label').textContent = `лимит ₱${limit.toLocaleString()}/мес`;
+  } else {
+    wEl.style.display = oEl.style.display = 'none';
+    document.getElementById('limit-status-label').textContent = 'лимит не задан';
+  }
+}
+
+function resetAll() {
+  document.getElementById('limit-input').value = 0;
+  renderList();
+}
+
+function exportCSV() {
+  const rows = [['Категория','Ср. чек ₱','Частота/мес','Оборот/мес ₱','Кэшбэк','Стоимость/мес ₱']];
+  CATS.forEach(c => {
+    const freq = parseInt(document.getElementById('freq-'+c.id).value);
+    const cbVal = parseFloat(document.getElementById('cb-'+c.id).value);
+    const gmo = c.avg * freq;
+    const cb = mode==='pct' ? gmo*cbVal/100 : cbVal*freq;
+    rows.push([c.name, c.avg, freq, Math.round(gmo), cbVal+(mode==='pct'?'%':'₱'), Math.round(cb)]);
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + rows.map(r=>r.join(',')).join('\n');
+  a.download = 'cashback_ph.csv';
+  a.click();
+}
+
+document.getElementById('limit-input').addEventListener('input', recalc);
+renderList();
+</script>
+</body>
+</html>
